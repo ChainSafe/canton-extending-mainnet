@@ -1,5 +1,9 @@
 # Phase 3 — Full Pricing Model
 
+> **Superseded (2026-12-09)** by [phase-3-pricing.md](phase-3-pricing.md), which implements the
+> Network Pricing Framework CIP. Kept for history; [phase-3-pricing-migration.md](phase-3-pricing-migration.md)
+> maps the issues filed from this plan.
+
 > Design-level milestone. Refined into filed issues when Phase-2 lands and the CIP's
 > Phase-3 parameters ratify. Target per CIP draft: ~mid-2027.
 
