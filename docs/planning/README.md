@@ -13,6 +13,9 @@ WS1/WS2 era; `reconciliation.md` maps its issues onto this plan.
 | `phase-3.md` | Phase 3 milestone: same shape, design-level |
 | `phase-2-epics/P2-E*.md` | One file per Phase-2 epic; leaf issues inline, ready to file |
 | `phase-3-epics.md` | Phase-3 epics with leaf sketches (refined when P3 design starts) |
+| `pricing-framework.md` | Network Pricing Framework milestone: goal, scope, slices, epic index, open design questions. Supersedes `phase-3.md` |
+| `pricing-framework-epics/PF-E*.md` | One file per Network Pricing Framework epic; leaf issues inline, ready to file |
+| `pricing-framework-migration.md` | Phase 3 issues on GitHub → Network Pricing Framework plan item → disposition |
 | `reconciliation.md` | Existing issue → new plan item → disposition |
 
 ## Conventions

@@ -1,5 +1,9 @@
 # Phase 3 — Epics (design-level)
 
+> **Superseded (2026-12-09)** by [pricing-framework.md](pricing-framework.md), which implements the
+> Network Pricing Framework CIP. Kept for history; [pricing-framework-migration.md](pricing-framework-migration.md)
+> maps the issues filed from this plan.
+
 > Milestone: [Phase 3](phase-3.md) · Not filed. Leaf sketches only; each epic starts with
 > a design note that cuts real issues.
 
