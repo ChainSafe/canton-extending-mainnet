@@ -69,9 +69,9 @@ The CIP expects phased delivery (Spec §9: "Software development will set when e
 live"). Three slices, each shippable on its own:
 
 1. **Volume pricing.** Traffic accounts, discount rounds, reporting with debit, rewards at
-   report time, the volume curve. Every dedicated synchronizer gets the volume price
-   automatically and nothing else changes for it (Spec §10, Backwards compatibility): PF-E9.2
-   creates its traffic account and link. Interim terms keep running until the SVs end them.
+   report time, the volume curve. Every registered synchronizer gets a traffic account and link
+   with no action from its operator (PF-E9.2). One on the CIP-0132 paymaster path keeps it until
+   the SVs end it by vote, and pays the volume price from then (PF-E9.1, open question 21).
 2. **Commitments.** Tranches, loyalty, the commitment and collateral discounts, collateral,
    margin calls, shortfall, forfeiture, on a single synchronizer.
 3. **Multi-synchronizer commitments and parameter grace.** One commitment across several
@@ -168,7 +168,8 @@ disagrees with itself, the plan's default is the Specification's reading.
 10. **Who triggers timed rules, and spam** (PF-E7.6). Valuation, margin-call deadlines, the
     shortfall burn, forfeit burn-down and notice expiry all need a trigger. Plan: evaluate lazily,
     at most once per account per round, through a permissionless settle choice, and keep DSO
-    automation as the backstop for idle accounts. With no minimum commitment the backstop's load
+    automation as the backstop for idle accounts. The rate automation settles every linked
+    account once per round before computing its rates. With no minimum commitment the backstop's load
     is unbounded, so a minimum or an opening fee needs deciding.
 11. **Margin-call recovery needs price history** (PF-E7.3). "Cancelled if back above 75% at any
     daily valuation" needs daily prices kept on-ledger, or a rule that doesn't depend on history.
@@ -183,10 +184,10 @@ disagrees with itself, the plan's default is the Specification's reading.
 15. **Discount at use on the dedicated synchronizer** (PF-E4.4). Ratko says the discount structure
     then belongs in the dedicated synchronizer's dynamic parameters. Bernhard expects the timing to
     be hard to align and some imprecision to be accepted.
-16. **Forfeiture schedule** (PF-E7.4). Shaul confirms forfeited collateral is burned with no
-    traffic credited. A.5 burns it down at the commitment's rate; Bernhard (open) reads that as
-    still yielding traffic and rewards, and wants an immediate burn. Only the schedule is
-    disputed.
+16. **Forfeiture** (PF-E7.4). Shaul confirms forfeited collateral is burned with no traffic
+    credited. A.5 burns it down at the commitment's rate; Bernhard (open) reads that as still
+    yielding traffic and rewards: "I'd just burn it. No traffic, no rewards." This plan burns it
+    down with no traffic and no activity, which meets his point; the schedule is a parameter.
 17. **Outage settlement** (#79). The reporting latency (7 days at launch, A.1) may let a dedicated
     synchronizer keep running while it can't reach the Global Synchronizer, which would subsume
     FR-3. Confirm with DA before closing #79.
@@ -210,8 +211,11 @@ disagrees with itself, the plan's default is the Specification's reading.
     no on-ledger discount, only the registration's max activity weights. Spec §10 and Backwards
     compatibility also say an existing synchronizer "needs to do nothing", while A.1 says one
     without a traffic account "cannot burn CC or generate rewards". Plan: PF-E9.2 creates the
-    account and link for every registered synchronizer automatically, and PF-E9.1 ends whatever
-    CIP-0132 defines as the interim terms.
+    account and link for every registered synchronizer automatically, with no other change. The
+    synchronizer stays on the paymaster path, at its current price, until PF-E9.1's vote ends its
+    arrangement and moves it to report-time debits. That delays the volume price for paymaster
+    synchronizers until the vote, which Backwards compatibility promises at go-live; DA should
+    confirm which wins.
 22. **Validator rewards on the purchase burn** (PF-E5.1). Every traffic purchase still mints a
     `ValidatorRewardCoupon` for the buyer (unless the memo forfeits it). Under Spec §6.4's redirect
     model, validator activity goes to the synchronizer operator. Does the purchase coupon stay, or
@@ -230,8 +234,9 @@ Daml Script with simulated time, and on LocalNet with shortened governance param
    A shortfall is bought from collateral, a CC price drop triggers a margin call, and a missed
    top-up forfeits the collateral and ends the discounts. Every number matches the B.2 worked
    examples, recomputed where a settled open question changes them.
-3. **Slice 3:** one commitment across two synchronizers reproduces B.2's "scaling out" example
-   and the "uneven synchronizers" example under question 18's settled rule, and a worse parameter
-   change reaches committed volume only after a year.
+3. **Slice 3:** on a LocalNet with two dedicated synchronizers, one commitment covers both and
+   prices them under question 18's settled rule, and a worse parameter change reaches committed
+   volume only after a year. B.2's "scaling out" (four synchronizers) and "uneven
+   synchronizers" examples are reproduced in Daml tests.
 4. **All slices:** the Global Synchronizer's price and behaviour are unchanged, and all Daml
    changes are SCU-safe against current Splice.

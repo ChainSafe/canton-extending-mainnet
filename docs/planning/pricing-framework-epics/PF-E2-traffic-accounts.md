@@ -24,12 +24,12 @@ how validator traffic accounts are charged", and anyone can charge one. The bala
 question 1 (traffic credits, not bytes).
 
 **Deliverable.**
-- A `TrafficAccount` template: DSO signatory, an `operator`, the linked synchronizers (through
-  PF-E2.2), the collateral level (PF-E6), and no mutable balance on the template itself (see
-  PF-E2.4).
+- A `TrafficAccount` template: DSO signatory, an `operator`, the list of linked synchronizer ids
+  (A.7.1, maintained by PF-E2.2 and PF-E2.3 so the account's Σ E_i can be checked on-ledger), the
+  collateral level (PF-E6), and no mutable balance on the template itself (see PF-E2.4).
 - Charging it: `AmuletRules_BuyMemberTraffic` (the CIP-0132 paymaster path) accepts a traffic
-  account as the target, burns CC at the list price, records the purchase and mints the burn's
-  `ValidatorRewardCoupon` as today.
+  account as the target, burns CC at the list price and records the purchase. Whether the burn
+  still mints a `ValidatorRewardCoupon` is open question 22.
 - Opening an account is permissionless and self-serve (Spec §2.7).
 
 **Acceptance.**
@@ -51,17 +51,29 @@ come from contract keys: Canton 3 keys are non-unique, which is why `GovernanceL
 would archive the registration, which purchases reference by contract id.
 
 **Deliverable.**
-- A DSO-signed `SynchronizerLinkSlot` per synchronizer, created with the registration (and by
-  PF-E9.2 for synchronizers registered before this ships). It records the linked account, if
-  any.
+- A DSO-signed `SynchronizerLinkSlot`, identified by `synchronizerId`, recording the linked
+  account if any. Lifecycle:
+  - `DsoRules_RegisterSynchronizer` creates it with the registration; PF-E9.2 creates it for
+    synchronizers registered before this ships.
+  - The update vote leaves it alone, since it names the synchronizer id, not the registration's
+    contract id.
+  - The archive vote consumes it. A live link ends with it, and the account's list drops the
+    synchronizer; its tranches and collateral are unchanged (A.7.5).
+  - Uniqueness is only as strong as registration uniqueness: registering does not check for an
+    existing registration of the same id, so the register vote must, or the SVs must not vote
+    twice.
 - A propose/accept flow between the two operators. Accepting consumes the slot and recreates it
-  with the account set, so two links to one synchronizer conflict on the same contract.
+  with the account set, and updates the account's list in the same transaction, so two links to
+  one synchronizer conflict on the same contract.
+- A DSO-only link choice, for PF-E9.2's migration, where the account and synchronizer operator
+  are the same party and the DSO creates both on its behalf.
 - A dedicated synchronizer with no link cannot charge, report or earn rewards.
 
 **Acceptance.**
 - Daml Script: link with both signatures; a second account cannot link the same synchronizer,
   even in concurrent transactions; one operator alone cannot link it.
 - A purchase that references the `DedicatedSynchronizer` still succeeds across a link change.
+- Updating the registration keeps the link; archiving it ends the link and frees the account.
 
 **Depends on.** PF-E2.1, PF-E2.6.
 

@@ -43,7 +43,7 @@
 | #111 | [P3-E8.4] Per-synchronizer purchased traffic total | **carries** | PF-E8.1. Body stands; add the traffic-account total. See note 1. |
 | #130 | [P3-E8.5] Per-synchronizer burn total | **carries** | PF-E8.2. Body stands; add collateral burns. See note 1. |
 | #131 | [P3-E8.6] Serve per-synchronizer purchase and burn totals from Scan | **carries** | PF-E8.3. Body stands. See note 1. |
-| #116 | [P3] Traffic bought before a member joins the dedicated synchronizer is never granted | **superseded** | A bug in the prepaid model's reconcile trigger. `ReconcileDedicatedSequencerTrafficTrigger` is already gone from fork main, and P2-E10 gives every member unlimited traffic (#151). Close now; #160 only retires the model in the tracker and docs. |
+| #116 | [P3] Traffic bought before a member joins the dedicated synchronizer is never granted | **superseded** | A bug in the prepaid model's reconcile trigger. `ReconcileDedicatedSequencerTrafficTrigger` is already gone from fork main, and P2-E10 gives every member unlimited traffic (#151). Closed 2026-12-10; #160 only retires the model in the tracker and docs. |
 | #87–#90 | [P2-E3.x] flat fee leaves (closed) | **no action** | Already closed. |
 
 ## Related issues outside milestone #6

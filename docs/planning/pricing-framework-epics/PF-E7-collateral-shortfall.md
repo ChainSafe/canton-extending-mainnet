@@ -38,21 +38,23 @@ over its remaining obligation (A.5.1). That is one year for active volume, and s
 for volume under notice. It falls as loyalty builds. A.5.1 uses each tranche's own V(T_j); this
 plan uses the commitment's aggregate V(T), per Spec §3.2 and A.8.4 (open question 5). An increase
 in a tranche or in the collateral level takes effect only once the extra collateral is posted
-(Spec §5.2, A.3.7). Tranches that started inside the throughput window are open question 19.
+(Spec §5.2, A.3.7), in the same transaction, so nothing is ever pending. Tranches that started
+inside the throughput window are open question 19.
 
 **Deliverable.**
-- `collateralRequirement` for an account at a given time, with the current parameters. PF-E6.6
-  later swaps in the per-tranche grace values.
-- The collateral gate: a pending tranche from PF-E6.1, or a raised collateral level, becomes
-  active once the holding covers the new requirement.
+- The tranche record shared with PF-E6 (throughput, start time, notice end time if any) and
+  `collateralRequirement` over a list of them and a collateral level at a given time, with the
+  current parameters and PF-E1.2's `loyaltyFactor`. PF-E6.6 later swaps in the per-tranche grace
+  values.
+- A raise-collateral-level choice that takes optional CC inputs and fails unless the holding
+  covers the new requirement. The higher level applies from the first rate computed after it.
 
 **Acceptance.**
 - Daml tests: B.2's deposit app ($15.8m, falling to $6.3m after four years), the
   collateral-level example ($20.0m; $23.7m after raising to 40%), and scaling out ($394m).
-- Daml Script: an increase without enough collateral stays pending; posting the difference
-  activates it at the next round.
+- Daml Script: raising the level without the extra collateral fails; with it, it succeeds.
 
-**Depends on.** PF-E6.1, PF-E6.2, PF-E7.1.
+**Depends on.** PF-E2.1, PF-E1.2, PF-E7.1.
 
 **Refs.** Spec §3.2, §4.2, §5.2; A.3.7; A.5.1; A.8.4; B.2; open questions 5 and 19.
 
@@ -81,8 +83,9 @@ mining rounds are archived (open question 11).
 **Context.** A missed margin call ends the commitment at the next rate: the discounts stop, the
 loyalty is lost, and all the collateral is forfeited and burned (Spec §4.5). Shaul confirms the
 burn credits no traffic. A.5 burns it down at the rate the commitment would have burned, so the
-burn does not spike; at minimum collateral that takes under eight weeks. Bernhard (open) wants it
-burned at once (open question 16).
+burn does not spike; at minimum collateral that takes under eight weeks. Bernhard (open) reads
+the burn-down as still yielding traffic and rewards: "I'd just burn it. No traffic, no rewards."
+(open question 16).
 
 **Deliverable.**
 - Forfeit: tranches removed and discounts ended.
@@ -90,8 +93,8 @@ burned at once (open question 16).
   and records no reward activity. The schedule is a parameter, so an immediate burn is a value
   of it.
 
-**Acceptance.** Daml Script: a missed deadline forfeits; the next round's rate has no commitment
-terms; the burn-down empties on schedule; no traffic or activity results.
+**Acceptance.** Daml Script: a missed deadline forfeits; the first rate computed after it has no
+commitment terms; the burn-down empties on schedule; no traffic or activity results.
 
 **Depends on.** PF-E7.3, PF-E6.4.
 
@@ -110,8 +113,10 @@ open question 19.
 
 **Deliverable.**
 - A shortfall step, run by PF-E7.6's settle at most once per account per round.
-- It burns from collateral, credits the bought traffic to the account, and records the burn.
-  Crediting is a switch, so the no-credit rule needs no code change. Repeated shortfalls drive
+- It burns S from collateral, credits S / P of traffic to the account at face value (A.9.1:
+  "at the current CC price, at face value"), and records the burn. Crediting (T − E) · period
+  instead would discount the same traffic twice when it is later debited. Crediting is a
+  switch, so the no-credit rule needs no code change. Repeated shortfalls drive
   the collateral into a margin call.
 
 **Acceptance.** Daml Script: B.2's "slow start". At 10 TPS committed and 5 TPS used, about $0.76m
@@ -137,15 +142,19 @@ reporting (open question 10).
 - Settle stays out of the report's transaction: an account covers several synchronizers that
   report independently, and settling inside each report would make them all contend on the
   account's collateral and margin state every hour (see PF-E2.4).
-- DSO delegate automation calls it only for accounts untouched for more than N rounds.
+- PF-E3.4's rate automation settles each account once per round before it computes that
+  account's rates, so an account that keeps reporting is settled too, and its next rate reflects
+  any shortfall, margin call or forfeit.
+- A backstop settles accounts that hold tranches or collateral but have no linked
+  synchronizer, and so get no rates, once they are unsettled for N rounds.
 - A recommendation to DA on a minimum commitment or an opening fee.
 
 **Acceptance.**
-- Daml Script with simulated time: an account that stops reporting still gets its shortfall
-  bought and its margin call; a second settle in the same round does nothing.
+- Daml Script with simulated time: an account that keeps reporting and one that stops both get
+  their shortfall bought and their margin call; a second settle in the same round does nothing.
 - LocalNet with shortened parameters: the backstop settles an idle account.
 - SV automation load with 1,000 idle accounts stays within a stated budget.
 
-**Depends on.** PF-E7.3, PF-E7.4, PF-E7.5.
+**Depends on.** PF-E3.4, PF-E7.3, PF-E7.4, PF-E7.5.
 
 **Refs.** A.5, A.6; open question 10.

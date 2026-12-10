@@ -10,9 +10,10 @@ notice (Spec §5). In A.3 the commitment is the set of tranches on a traffic acc
 collateral level is a property of the account.
 
 Committing never makes traffic more expensive: committed volume uses the better of the
-commitment's and the synchronizer's own volume factor (Spec §2.2, §2.4). Bernhard's open
-comment says this may not hold in every aggregation case; Shaul's reply (the committed part
-gets half the price the overage earns) makes it hold on one synchronizer. PF-E6.5 tests it.
+commitment's and the synchronizer's own volume factor (Spec §2.2, §2.4). Bernhard questioned
+whether this holds with aggregation; Shaul's reply (the committed part gets half the price the
+overage earns) makes it hold on one synchronizer, and the thread is resolved. PF-E6.5 tests the
+aggregate case.
 
 ---
 
@@ -24,16 +25,23 @@ each increase adds another with its own start time (Spec §2.3, §2.5; A.3.6). T
 committing does not have to pay for the traffic (Spec §2.6).
 
 **Deliverable.**
-- Tranche state on the traffic account, or a `CommitmentTranche` contract per tranche. The PR
-  justifies the choice against contention and contract size, and bounds the tranche count,
-  for example by merging tranches with the same start month.
-- An open/increase choice for the account operator or its delegate. It records the new tranche
-  as pending; PF-E7.2's collateral gate activates it once the requirement is covered.
+- Tranche state on the traffic account, or a `CommitmentTranche` contract per tranche, using
+  PF-E7.2's tranche record. The PR justifies the choice against contention and contract size,
+  and bounds the tranche count, for example by merging tranches with the same start month.
+- An open/increase choice for the account operator or its delegate. It takes optional CC inputs
+  for the extra collateral, and fails unless the holding covers the new requirement (PF-E7.2) in
+  the same transaction. There is no pending state, so an unfunded tranche can't age for loyalty
+  or hold old terms under A.8.5 (Appendix C: "open a tiny commitment, wait four years"). The
+  tranche starts at that transaction's time, and its terms apply from the first rate computed
+  after it (PF-E3.4).
+- Until slice 3 (PF-E6.5), opening a commitment on an account with more than one linked
+  synchronizer fails, and so does linking a second synchronizer to an account with tranches.
 
 **Acceptance.** Daml Script: open a commitment, increase it twice, and see three tranches with
-their own start times.
+their own start times. An increase without enough collateral fails; with CC inputs that cover
+it, it succeeds. In slice 2, a commitment on a two-synchronizer account is rejected.
 
-**Depends on.** PF-E2.1.
+**Depends on.** PF-E2.1, PF-E7.1, PF-E7.2.
 
 **Refs.** Spec §2.1, §2.5–§2.7; A.3.
 
@@ -48,8 +56,9 @@ while A.3 and B.1 accrue daily, and A.4's formula has `max` for `min` (open ques
 **Deliverable.** `loyaltyFactor` per tranche, computed from its start time and frozen age, never
 stored as a running value. Daily versus yearly steps follow the CIP once fixed.
 
-**Acceptance.** Daml tests reproduce B.2's "loyalty with an increase and a reduction" table
-under whichever reduction rule PF-E6.3 settles.
+**Acceptance.** Daml tests: a tranche's loyalty at 0, 1, 2, 4 and 5 years, and B.2's increase
+step (15%, down from 30%, after adding 100 TPS to a two-year-old 100 TPS tranche). The rest of
+B.2's loyalty table, with the reduction, is PF-E6.3's acceptance.
 
 **Depends on.** PF-E6.1, PF-E1.2.
 

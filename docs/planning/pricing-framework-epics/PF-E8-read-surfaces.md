@@ -66,14 +66,14 @@ silent synchronizers.
 **Acceptance.** Integration test: after each step (link, report, commit, increase, margin call,
 forfeit), a Scan read matches the on-ledger contracts.
 
-**Depends on.** PF-E3.4, PF-E6.1, PF-E7.3.
+**Depends on.** PF-E3.4, PF-E4.1, PF-E6.1, PF-E7.3, PF-E7.4.
 
 **Refs.** Spec §1.4; Economic impact.
 
 ## PF-E8.5 — Price quote
 
-**Context.** "Everyone can work out what a transaction will cost at the time it is submitted"
-(Spec §1.4). With the rate published one round ahead, a quote is a read.
+**Context.** The price is set at fixed intervals "so everyone can work out what a transaction
+will cost when it is submitted" (Spec §1.4). With the rate published one round ahead, a quote is a read.
 
 **Deliverable.** A Scan endpoint returning, for a synchronizer, the current and next round's
 rate per MB and per typical transaction, with the volume, commitment and loyalty factors broken
@@ -113,6 +113,6 @@ model.
 
 **Acceptance.** Docs reviewed by DA and published with the slice they describe.
 
-**Depends on.** Each slice's leaves.
+**Depends on.** The slice's leaves in PF-E1 to PF-E7 and PF-E8.1 to PF-E8.6. Not PF-E9.4.
 
 **Refs.** #164.

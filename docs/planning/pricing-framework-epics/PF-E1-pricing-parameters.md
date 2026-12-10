@@ -12,17 +12,20 @@ exposes them in the SV UI. Every other epic reads its numbers from here.
 ## PF-E1.1 — Pricing parameters as governed config
 
 **Context.** Spec §7 lists the pricing parameters and B.1 the operational ones. They have to change
-by vote without a Daml upgrade, and Phase 2 left a socket for that: governance parameters as one
-record behind one vote action (fork PR #35).
+by vote without a Daml upgrade. The pattern on fork main is `DedicatedSynchronizerConfig`: one
+record with a `Patchable` instance, changed by one vote action that patches only the fields the
+vote names.
 
 **Deliverable.**
 - A `NetworkPricingConfig` record. Pricing: the list price (a reference to the Global
   Synchronizer's price under CIP-0084, not a copy), the volume knee (1 TPS), the volume halving
-  base (½ per decade), the commitment discount (0.5), the minimum and maximum collateral (20%,
+  base (½ per decade), the commitment discount (0.5), the minimum commitment (none at launch,
+  Spec §7; open question 10), the minimum and maximum collateral (20%,
   100%), the collateral factor per doubling (0.75), the loyalty step and cap (15%, 60%) and the
   notice period (1 year). Operational: the discount round length (1h), the reporting latency
   (7d), the throughput windows (7, 30, 90 days), the collateral band (75%, 125%), the margin
-  call period (7d), the step-down cadence (monthly), the loyalty accrual, shortfall-test and
+  call period (7d), the step-down cadence (monthly), the forfeit burn-down schedule (A.5's "rate the
+  commitment would have burned"; PF-E7.4), the loyalty accrual, shortfall-test and
   collateral-valuation cadences (daily, weekly, daily in B.1; see open questions 3 and 4), the
   rate offset (A.2.3: one discount round), and the typical transaction size (16.7 KB, used only
   to convert between TPS and traffic; open question 7).

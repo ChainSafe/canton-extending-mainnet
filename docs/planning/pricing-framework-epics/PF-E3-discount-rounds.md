@@ -15,8 +15,8 @@ commitment terms.
 
 **Context.** Discount rounds are SV-specified like Canton Coin rounds but slower: 1 hour at
 launch (A.1, B.1). Usage is reported later, against the discount round it fell in, within the
-reporting latency (7 days). Rewards come from the gSync round the report lands in. Spec §1.4 and
-B.1 still carry an unaccepted daily/hourly suggestion; this plan takes hourly.
+reporting latency (7 days). Rewards come from the gSync round the report lands in. Spec §1.4
+fixes only "fixed intervals (e.g., once an hour)", and B.1 sets hourly.
 
 **Deliverable.**
 - Round numbering derived from time and the configured length, with no per-round contract.
@@ -81,6 +81,10 @@ it once and publishing it means reports only fetch it, and Scan and quotes read 
 - In slice 1, D_i = V(E_i).
 - Rates are kept for the reporting latency and archived after it, which is 168 per
   synchronizer at launch values.
+- A published rate is never replaced, so a quote (PF-E8.5) always holds. A change to an
+  account's terms (a new tranche, a raised collateral level, a forfeit) applies from the first
+  rate computed after it, which at a one-round offset is the round after next.
+- From slice 2, the automation settles the account (PF-E7.6) before computing its rates.
 
 **Acceptance.**
 - LocalNet: rates appear one round ahead and match a reference computation.
