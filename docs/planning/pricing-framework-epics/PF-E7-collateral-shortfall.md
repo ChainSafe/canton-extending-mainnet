@@ -1,6 +1,6 @@
 # PF-E7 — Collateral, margin calls and shortfall
 
-> Milestone: [Phase 3 — Network Pricing Framework](../phase-3-pricing.md) · GitHub: not filed · Carries #76 (shortfall half) · Slice 2
+> Milestone: [Network Pricing Framework](../pricing-framework.md) · GitHub: not filed · Carries #76 (shortfall half) · Slice 2
 
 Collateral is a refundable deposit in CC against a requirement in USD, sized from the commitment
 alone, never from actual traffic (Spec §4.1, §4.2). When reported usage falls short of the

@@ -1,6 +1,6 @@
 # PF-E3 — Discount rounds, throughput and the volume rate
 
-> Milestone: [Phase 3 — Network Pricing Framework](../phase-3-pricing.md) · GitHub: not filed · Slice 1
+> Milestone: [Network Pricing Framework](../pricing-framework.md) · GitHub: not filed · Slice 1
 
 A dedicated synchronizer's price is fixed ahead of each discount round from its past reported
 usage, so anyone can work out what a transaction costs when it is submitted (Spec §1.4, A.1,

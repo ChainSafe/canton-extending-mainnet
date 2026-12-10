@@ -1,6 +1,6 @@
 # PF-E1 — Pricing parameters, math and governance
 
-> Milestone: [Phase 3 — Network Pricing Framework](../phase-3-pricing.md) · GitHub: not filed · Slice 1
+> Milestone: [Network Pricing Framework](../pricing-framework.md) · GitHub: not filed · Slice 1
 
 Every number in the CIP is an on-chain governance parameter that the SVs change by a 2/3 vote
 (Spec §8.1). This epic puts them on-ledger as one record behind one vote action, adds the

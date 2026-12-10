@@ -1,7 +1,7 @@
 # Migration: Phase 3 issues → Network Pricing Framework plan
 
 > Maps every issue under the **Phase 3 — Full Pricing Model** milestone (#6), plus the
-> related issues outside it, onto [phase-3-pricing.md](phase-3-pricing.md). Nothing here has
+> related issues outside it, onto [pricing-framework.md](pricing-framework.md). Nothing here has
 > been applied on GitHub yet.
 >
 > Dispositions follow [reconciliation.md](reconciliation.md):
@@ -15,9 +15,9 @@
 
 | Item | Disposition |
 |---|---|
-| New milestone "Phase 3 — Network Pricing Framework" | **new**. Description: the goal paragraph and a link to `phase-3-pricing.md`. No due date; the CIP's Q3 2027 is an estimate, not a deadline. |
+| New milestone "Network Pricing Framework" | **new**. Description: the goal paragraph and a link to `pricing-framework.md`. No due date; the CIP's Q3 2027 is an estimate, not a deadline. |
 | Milestone #6 "Phase 3 — Full Pricing Model" | Close once empty, with a description pointing at the new milestone. |
-| Tracker | **new** "[TRACKER] Phase 3", like #107, listing the nine epics and the open design questions. |
+| Tracker | **new** "[TRACKER] Network Pricing Framework", like #107, listing the nine epics and the open design questions. |
 
 ## Epics under milestone #6
 
@@ -76,7 +76,7 @@ not listed as carried above:
 
 That is 5 new epics, 40 new leaves and 10 carried issues (4 epics, 6 leaves).
 
-Labels: `phase-3` on everything. `area:daml-amulet` for PF-E1 to PF-E3, E4.1 and E4.2, PF-E5
+Labels: a new `pricing-framework` label on everything, replacing `phase-3` on the carried issues. `area:daml-amulet` for PF-E1 to PF-E3, E4.1 and E4.2, PF-E5
 and PF-E6, and PF-E7. `area:scala-sv` for DSO automation (E3.4, E7.6). `area:scala-scan` for
 PF-E8.1 to PF-E8.5. `area:pricing` on the epics. `gated:digital-asset` on leaves waiting on an
 open design question.
@@ -84,7 +84,7 @@ open design question.
 ## Notes
 
 1. **#111, #130 and #131 say "Phase 2, grant Milestone 2" in their bodies** but sit in the
-   Phase 3 milestone. If that grant milestone is a Phase 2 obligation, they belong back under
+   old Phase 3 milestone (#6). If that grant milestone is a Phase 2 obligation, they belong back under
    Phase 2 (epic #70) rather than PF-E8. Decide before migrating.
 2. **Order of operations.** Create the milestone and tracker, then file the new epics, retitle
    and move the carried issues, then file the new leaves as sub-issues, then close the

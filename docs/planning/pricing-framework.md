@@ -1,4 +1,4 @@
-# Phase 3 — Network Pricing Framework
+# Network Pricing Framework
 
 > **Draft milestone, not filed.** It implements "CIP-TBD: Network Pricing Framework" (Yiannis
 > Varelas, Shaul Kfir), the second CIP that CIP-0129 deferred. The CIP is a private draft that
@@ -10,7 +10,11 @@
 > Target per the CIP: Q3 2027 for "a large part of it", phased; not a deadline.
 >
 > Supersedes the design-level [Phase 3 — Full Pricing Model](phase-3.md) plan. How the issues
-> filed under that milestone move is in [phase-3-pricing-migration.md](phase-3-pricing-migration.md).
+> filed under that milestone move is in [pricing-framework-migration.md](pricing-framework-migration.md).
+>
+> **No phase number.** This milestone takes the place of our Phase 3, but CIP-0129 calls this
+> work its own "Phase 2" (Q3 2027) and its "Phase 1" is our Phase 2. Naming the milestone after
+> the CIP avoids two different Phase 2s.
 
 ## Goal
 
@@ -24,15 +28,15 @@ activity in one transaction, so reported usage, rewards and burn always agree.
 
 | Area | What the CIP asks for | Epic |
 |---|---|---|
-| Pricing parameters | Every number is an on-chain governance parameter, changeable by a 2/3 SV vote (Spec §7, §8) | [PF-E1](phase-3-pricing-epics/PF-E1-pricing-parameters.md) |
-| Traffic accounts | One traffic account per dedicated synchronizer, linked by mutual consent, a year's notice to unlink; anyone can charge it by burning CC (A.1, A.7) | [PF-E2](phase-3-pricing-epics/PF-E2-traffic-accounts.md) |
-| Discount rounds and throughput | Hourly discount rounds; effective throughput = highest of the 7/30/90-day averages of reported usage; the rate is fixed ahead of each round (Spec §1, A.1, A.2) | [PF-E3](phase-3-pricing-epics/PF-E3-discount-rounds.md) |
-| Usage reporting | The operator reports bytes used per discount round; the account is debited at the discounted rate in the same transaction; reports may lag by up to 7 days (A.1, A.9) | [PF-E4](phase-3-pricing-epics/PF-E4-usage-reporting.md) |
-| Rewards | Activity recorded at report time, weighted by the discounted debit; two default attribution models (Spec §6.4, A.9.4) | [PF-E5](phase-3-pricing-epics/PF-E5-reward-attribution.md) |
-| Commitments | Open-ended tranches, a year's notice to cancel, loyalty per tranche, one commitment across several synchronizers, the A.4 discount formula, a year's grace on worse parameter changes (Spec §2, §3, §5, A.3, A.4, A.8) | [PF-E6](phase-3-pricing-epics/PF-E6-commitments.md) |
-| Collateral and shortfall | CC collateral against a USD requirement, the 75/125% band, 7-day margin calls, forfeiture, the shortfall burn (Spec §4, A.5, A.6) | [PF-E7](phase-3-pricing-epics/PF-E7-collateral-shortfall.md) |
-| Read surfaces | Scan, operator API, quotes, docs | [PF-E8](phase-3-pricing-epics/PF-E8-read-surfaces.md) |
-| Rollout | Interim-discount sunset by SV vote, migration off the Phase 2 paymaster model, end-to-end acceptance (Spec §9, Backwards compatibility) | [PF-E9](phase-3-pricing-epics/PF-E9-rollout.md) |
+| Pricing parameters | Every number is an on-chain governance parameter, changeable by a 2/3 SV vote (Spec §7, §8) | [PF-E1](pricing-framework-epics/PF-E1-pricing-parameters.md) |
+| Traffic accounts | One traffic account per dedicated synchronizer, linked by mutual consent, a year's notice to unlink; anyone can charge it by burning CC (A.1, A.7) | [PF-E2](pricing-framework-epics/PF-E2-traffic-accounts.md) |
+| Discount rounds and throughput | Hourly discount rounds; effective throughput = highest of the 7/30/90-day averages of reported usage; the rate is fixed ahead of each round (Spec §1, A.1, A.2) | [PF-E3](pricing-framework-epics/PF-E3-discount-rounds.md) |
+| Usage reporting | The operator reports bytes used per discount round; the account is debited at the discounted rate in the same transaction; reports may lag by up to 7 days (A.1, A.9) | [PF-E4](pricing-framework-epics/PF-E4-usage-reporting.md) |
+| Rewards | Activity recorded at report time, weighted by the discounted debit; two default attribution models (Spec §6.4, A.9.4) | [PF-E5](pricing-framework-epics/PF-E5-reward-attribution.md) |
+| Commitments | Open-ended tranches, a year's notice to cancel, loyalty per tranche, one commitment across several synchronizers, the A.4 discount formula, a year's grace on worse parameter changes (Spec §2, §3, §5, A.3, A.4, A.8) | [PF-E6](pricing-framework-epics/PF-E6-commitments.md) |
+| Collateral and shortfall | CC collateral against a USD requirement, the 75/125% band, 7-day margin calls, forfeiture, the shortfall burn (Spec §4, A.5, A.6) | [PF-E7](pricing-framework-epics/PF-E7-collateral-shortfall.md) |
+| Read surfaces | Scan, operator API, quotes, docs | [PF-E8](pricing-framework-epics/PF-E8-read-surfaces.md) |
+| Rollout | Interim-discount sunset by SV vote, migration off the Phase 2 paymaster model, end-to-end acceptance (Spec §9, Backwards compatibility) | [PF-E9](pricing-framework-epics/PF-E9-rollout.md) |
 
 **Out of scope:** the Global Synchronizer's price, issuance and the reward split (unchanged per
 Spec §10); decentralized collateral pools and yield products (Spec §4, deferred by the CIP);
@@ -45,15 +49,15 @@ discounts and the org-internal cap. None of them is in this CIP.
 
 | Epic | Title | Leaves | Slice |
 |---|---|---|---|
-| [PF-E1](phase-3-pricing-epics/PF-E1-pricing-parameters.md) | Pricing parameters, math and governance | 4 | 1 |
-| [PF-E2](phase-3-pricing-epics/PF-E2-traffic-accounts.md) | Traffic accounts and synchronizer links | 5 | 1 |
-| [PF-E3](phase-3-pricing-epics/PF-E3-discount-rounds.md) | Discount rounds, throughput and the volume rate | 4 | 1 |
-| [PF-E4](phase-3-pricing-epics/PF-E4-usage-reporting.md) | Usage reporting and debit | 5 | 1 |
-| [PF-E5](phase-3-pricing-epics/PF-E5-reward-attribution.md) | Reward attribution at report time | 4 | 1 |
-| [PF-E6](phase-3-pricing-epics/PF-E6-commitments.md) | Commitments: tranches, loyalty and the discount formula | 6 | 2, 3 |
-| [PF-E7](phase-3-pricing-epics/PF-E7-collateral-shortfall.md) | Collateral, margin calls and shortfall | 6 | 2 |
-| [PF-E8](phase-3-pricing-epics/PF-E8-read-surfaces.md) | Scan, APIs, UI and docs | 7 | 1, 2 |
-| [PF-E9](phase-3-pricing-epics/PF-E9-rollout.md) | Rollout, migration and acceptance | 5 | 1, 2 |
+| [PF-E1](pricing-framework-epics/PF-E1-pricing-parameters.md) | Pricing parameters, math and governance | 4 | 1 |
+| [PF-E2](pricing-framework-epics/PF-E2-traffic-accounts.md) | Traffic accounts and synchronizer links | 5 | 1 |
+| [PF-E3](pricing-framework-epics/PF-E3-discount-rounds.md) | Discount rounds, throughput and the volume rate | 4 | 1 |
+| [PF-E4](pricing-framework-epics/PF-E4-usage-reporting.md) | Usage reporting and debit | 5 | 1 |
+| [PF-E5](pricing-framework-epics/PF-E5-reward-attribution.md) | Reward attribution at report time | 4 | 1 |
+| [PF-E6](pricing-framework-epics/PF-E6-commitments.md) | Commitments: tranches, loyalty and the discount formula | 6 | 2, 3 |
+| [PF-E7](pricing-framework-epics/PF-E7-collateral-shortfall.md) | Collateral, margin calls and shortfall | 6 | 2 |
+| [PF-E8](pricing-framework-epics/PF-E8-read-surfaces.md) | Scan, APIs, UI and docs | 7 | 1, 2 |
+| [PF-E9](pricing-framework-epics/PF-E9-rollout.md) | Rollout, migration and acceptance | 5 | 1, 2 |
 
 ## Delivery slices
 

@@ -1,6 +1,6 @@
 # PF-E6 — Commitments: tranches, loyalty and the discount formula
 
-> Milestone: [Phase 3 — Network Pricing Framework](../phase-3-pricing.md) · GitHub: not filed · Carries #75, #76 · Slices 2 and 3
+> Milestone: [Network Pricing Framework](../pricing-framework.md) · GitHub: not filed · Carries #75, #76 · Slices 2 and 3
 
 A commitment is a guarantee, backed by collateral (PF-E7), that the synchronizers on a traffic
 account will sustain at least a stated throughput for a year or more. In return, committed

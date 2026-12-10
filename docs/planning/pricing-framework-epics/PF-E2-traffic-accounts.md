@@ -1,6 +1,6 @@
 # PF-E2 — Traffic accounts and synchronizer links
 
-> Milestone: [Phase 3 — Network Pricing Framework](../phase-3-pricing.md) · GitHub: not filed · Slice 1
+> Milestone: [Network Pricing Framework](../pricing-framework.md) · GitHub: not filed · Slice 1
 
 The CIP's core object is the Dedicated Synchronizer Traffic Account on the Global Synchronizer
 (A.1). It holds the traffic that pays for one or more dedicated synchronizers, is charged by

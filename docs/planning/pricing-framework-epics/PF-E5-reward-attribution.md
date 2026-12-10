@@ -1,6 +1,6 @@
 # PF-E5 — Reward attribution at report time
 
-> Milestone: [Phase 3 — Network Pricing Framework](../phase-3-pricing.md) · GitHub: not filed · Carries #78 · Slice 1
+> Milestone: [Network Pricing Framework](../pricing-framework.md) · GitHub: not filed · Carries #78 · Slice 1
 
 Rewards work as in CIP-0129: activity on a dedicated synchronizer earns from the reward pool of
 the gSync round in which it is reported, weighted by the CC actually debited after discounts

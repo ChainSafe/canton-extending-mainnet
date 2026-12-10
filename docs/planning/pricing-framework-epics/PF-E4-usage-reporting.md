@@ -1,6 +1,6 @@
 # PF-E4 — Usage reporting and debit
 
-> Milestone: [Phase 3 — Network Pricing Framework](../phase-3-pricing.md) · GitHub: not filed · Carries #69, #94, #95, #96 · Slice 1
+> Milestone: [Network Pricing Framework](../pricing-framework.md) · GitHub: not filed · Carries #69, #94, #95, #96 · Slice 1
 
 In this CIP the usage report is the billing event. The synchronizer operator, or its
 delegate, reports the traffic used in each discount round, and one transaction debits the

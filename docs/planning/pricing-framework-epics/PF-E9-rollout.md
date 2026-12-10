@@ -1,6 +1,6 @@
 # PF-E9 — Rollout, migration and acceptance
 
-> Milestone: [Phase 3 — Network Pricing Framework](../phase-3-pricing.md) · GitHub: not filed · Slices 1 and 2
+> Milestone: [Network Pricing Framework](../pricing-framework.md) · GitHub: not filed · Slices 1 and 2
 
 The CIP expects phased delivery and leaves the end of interim discounts to the SVs (Spec §9).
 Existing dedicated synchronizers must need no action: one paying the list price starts getting

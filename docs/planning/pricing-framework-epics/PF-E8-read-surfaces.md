@@ -1,6 +1,6 @@
 # PF-E8 — Scan, APIs, UI and docs
 
-> Milestone: [Phase 3 — Network Pricing Framework](../phase-3-pricing.md) · GitHub: not filed · Carries #111, #130, #131 · Slices 1 and 2
+> Milestone: [Network Pricing Framework](../pricing-framework.md) · GitHub: not filed · Carries #111, #130, #131 · Slices 1 and 2
 
 The CIP's promise is that "an operator can work out its price in advance from public parameters"
 (Motivation) and that committed burn is "visible on-chain at least a year ahead" (Economic
