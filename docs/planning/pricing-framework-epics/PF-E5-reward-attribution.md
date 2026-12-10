@@ -5,8 +5,8 @@
 Rewards work as in CIP-0129: activity on a dedicated synchronizer earns from the reward pool of
 the gSync round in which it is reported, weighted by the CC actually debited after discounts
 (Spec §6.4, A.9.4). "Traffic that is discounted 75% only earns 25% rewards as well." Phase 2
-records a paymaster's activity at purchase, through the CIP-0104 `ActivityRecorder` hook (#163);
-this epic moves recording to the report, and adds per-app attribution under the two default
+records a paymaster's activity at purchase, through the CIP-0104 `ActivityRecorder` hook (#163),
+scaled by the registration's activity weights; this epic moves recording to the report, and adds per-app attribution under the two default
 models Spec §6.4 names.
 
 ---
@@ -20,15 +20,16 @@ reward, which matches Spec §6.2's "discounts are applied when traffic is used".
 **Deliverable.**
 - PF-E4.1's report records CIP-0104 activity through the `ActivityRecorder` hook, weighted by
   the debited amount.
-- Recording at purchase is removed for traffic-account purchases. The burn's
-  `ValidatorRewardCoupon` stays.
+- Recording at purchase is removed for traffic-account purchases.
+- Whether the purchase burn's `ValidatorRewardCoupon` stays is open question 22: under the
+  redirect model, validator activity belongs to the synchronizer operator.
 
 **Acceptance.** Daml Script: at a 75% discount, a report records a quarter of the activity the
 same traffic records at list price; a purchase alone records none.
 
 **Depends on.** PF-E4.1; #163.
 
-**Refs.** Spec §6.4; A.9.4; consistency point 1.
+**Refs.** Spec §6.2, §6.4; A.9.4; open question 22.
 
 ## PF-E5.2 — Per-app attribution: transparent and redirect models
 
@@ -51,24 +52,26 @@ transaction.
 
 **Depends on.** PF-E5.1.
 
-**Refs.** Spec §6.4; #78; #133 and fork branch `phase-3/extension-reward-poc`.
+**Refs.** Spec §6.4; #78; the reward PoC (#47, #133) on fork branch `phase-3/extension-reward-poc`.
 
-## PF-E5.3 — Consistency bound
+## PF-E5.3 — Activity never exceeds the debit
 
-**Context.** "A dSync for which $100 of CC has been burned can report at most $100 worth of
-usage (after discounting) and generate at most $20 in validator rewards and $79 (+ 2 × $7.9
-for assets) in application rewards" (Overview). The debit enforces the first half. The reward
-caps must hold under both attribution models.
+**Context.** Rewards on a dedicated synchronizer are "proportional to the amount of CC burned"
+(Overview), and activity is "weighted by the amount debited" (A.9.4). Under both attribution
+models, the activity a report records must therefore be bounded by what it debits. Minted
+rewards also depend on each round's issuance, so the testable invariant is on activity, not on
+minted CC.
 
-**Deliverable.** Invariant checks in the report, and Daml property tests over random reports
-and discounts.
+**Deliverable.** An invariant check in the report: the activity it records, summed over all
+parties and both activity kinds, is at most the debited amount times the configured weights.
 
-**Acceptance.** Property test: across random sequences, the rewards minted from a
-synchronizer's activity never exceed the stated fractions of the burn into its account.
+**Acceptance.** Daml Script over a table of reports (discounts from 0% to 90%, both models,
+several apps): recorded activity never exceeds the debit-weighted bound, and a report that would
+exceed it fails.
 
 **Depends on.** PF-E5.2.
 
-**Refs.** Overview, consistency point 1.
+**Refs.** Overview; A.9.4; Spec §6.4.
 
 ## PF-E5.4 — Reward smoothing vs discount smoothing
 

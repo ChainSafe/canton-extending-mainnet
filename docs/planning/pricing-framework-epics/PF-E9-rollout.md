@@ -1,12 +1,13 @@
 # PF-E9 — Rollout, migration and acceptance
 
-> Milestone: [Network Pricing Framework](../pricing-framework.md) · GitHub: not filed · Slices 1 and 2
+> Milestone: [Network Pricing Framework](../pricing-framework.md) · GitHub: not filed · Slices 1–3
 
 The CIP expects phased delivery and leaves the end of interim discounts to the SVs (Spec §9).
 Existing dedicated synchronizers must need no action: one paying the list price starts getting
 the volume price automatically, and one with an interim discount keeps it until the SVs end it
-(Backwards compatibility). This epic covers moving off the Phase 2 paymaster model, the
-interim-discount sunset, the upgrade path, end-to-end acceptance per slice, and feeding the
+(Spec §10, Backwards compatibility). A.1 also says a synchronizer without a traffic account cannot
+burn or earn, so the move to traffic accounts has to happen for them (open question 21). This
+epic covers moving off the CIP-0132 paymaster model, the interim-discount sunset, the upgrade path, end-to-end acceptance per slice, and feeding the
 CIP's inconsistencies back to its authors.
 
 ---
@@ -14,40 +15,48 @@ CIP's inconsistencies back to its authors.
 ## PF-E9.1 — Ending interim discounts by SV vote
 
 **Context.** CIP-0129 ended interim discounts when the pricing curve went live. This CIP changes
-that: the SVs decide by vote, per synchronizer, when each interim discount and each paymaster
-arrangement ends (Spec §9.2). Time under an interim discount does not count toward loyalty
-(Spec §9.3).
+that: the SVs decide by vote, per synchronizer, when each interim discount and each
+after-the-fact paymaster arrangement ends (Spec §9.2). Time under an interim discount does not
+count toward loyalty (Spec §9.3). On fork main there is no on-ledger discount: a
+`DedicatedSynchronizer` carries a paymaster and max activity weights, and the paymaster buys at
+the list price. What the interim terms are under CIP-0132 is open question 21.
 
 **Deliverable.**
-- A vote action that ends a synchronizer's interim discount at a stated time, after which its
-  rounds use the volume price.
-- While the discount runs, the round rate uses it instead of the volume price.
+- Once question 21 is settled: interim terms on the registration (an appended `Optional` field
+  if they are a price discount), and a vote action that ends them at a stated time, after which
+  the synchronizer's rounds use the volume price.
+- While interim terms run, the round rate applies them instead of the volume price.
 
-**Acceptance.** Daml Script: a synchronizer with an interim discount pays it until the vote's
-time, then the volume price. A commitment opened during the interim starts its loyalty at
+**Acceptance.** Daml Script: a synchronizer on interim terms keeps them until the vote's time,
+then pays the volume price. A commitment opened during the interim starts its loyalty at
 opening.
 
-**Depends on.** PF-E3.4; the P2 governance discount.
+**Depends on.** PF-E3.4; open question 21.
 
 **Refs.** Spec §9.2, §9.3; Backwards compatibility.
 
 ## PF-E9.2 — Migrating paymaster synchronizers to traffic accounts
 
-**Context.** Under P2-E10 each registered synchronizer has a paymaster that buys traffic for the
+**Context.** Under P2-E10 each `DedicatedSynchronizer` has a paymaster that buys traffic for the
 whole synchronizer, every member has unlimited traffic, and the paymaster pays from the 10-minute
-traffic report (#147, #151, #152). A traffic account generalizes that.
+traffic report (#147, #151, #152). A traffic account generalizes that. Existing synchronizers must
+need no action (Spec §10), so the migration can't wait for both operators to sign.
 
 **Deliverable.**
-- A one-step migration: the paymaster becomes the account operator, the link is created with
-  both operators' consent, and purchases already made are credited to the account.
-- The old paymaster purchase path is retired after a stated overlap.
+- DSO automation, or the upgrade's vote, that gives every registered synchronizer a traffic
+  account operated by its paymaster, a link slot (PF-E2.2) and a link to that account. The
+  synchronizer operator (PF-E2.6) defaults to the paymaster, so the link has both signatures by
+  construction.
+- Traffic already purchased for the synchronizer is credited to the account.
+- The old paymaster purchase path is retired after a stated overlap, decided with the SVs
+  (Spec §9.2).
 
 **Acceptance.** LocalNet: a Phase 2 synchronizer migrates mid-operation without a gap in
 traffic, and its next round is debited from the account.
 
-**Depends on.** PF-E2.2, PF-E4.1.
+**Depends on.** PF-E2.2, PF-E2.6, PF-E4.1.
 
-**Refs.** Backwards compatibility; #147.
+**Refs.** Spec §9.2, §10; Backwards compatibility; A.1; #147; open question 21.
 
 ## PF-E9.3 — Upgrade and release plan
 
@@ -70,31 +79,33 @@ upgrade test from the previous release.
 **Context.** The milestone's exit criteria are end-to-end. They need the two-synchronizer
 LocalNet and the four-node dedicated synchronizer from Phase 2.
 
-**Deliverable.** One scenario per slice, scripted and run in CI:
+**Deliverable.** One scenario per slice, scripted and run in CI, with the governance parameters
+shortened (rounds of minutes, windows and notice of hours) so the timed rules run on LocalNet;
+the launch values are covered by Daml Script with simulated time:
 - slice 1: link, run above 1 TPS, report and debit, rewards;
 - slice 2: commit, shortfall, margin call, forfeit;
 - slice 3: one commitment over two synchronizers, a parameter change with grace.
 
-**Acceptance.** All three scenarios green, with every figure checked against the corrected B.2
-examples.
+**Acceptance.** All three scenarios green. Every figure is checked against the B.2 examples in
+Daml Script, recomputed where a settled open question changes them.
 
 **Depends on.** Each slice's leaves.
 
 **Refs.** Milestone exit criteria; B.2.
 
-## PF-E9.5 — CIP feedback: inconsistencies and corrected examples
+## PF-E9.5 — CIP feedback: inconsistencies and recomputed examples
 
 **Context.** The draft's Appendix A was rewritten without updating the Specification, Appendix B,
-Appendix C or Known limitations. A.4 also has formula typos (open questions 1–7). Fixing these
-before the CIP is posted saves implementation churn.
+Appendix C or Known limitations. A.4 also has formula typos (open questions 1–7 and 18–21).
+Fixing these before the CIP is posted saves implementation churn.
 
 **Deliverable.** A feedback note for the authors (Yiannis, Shaul, Bernhard). It lists each
-inconsistency with the two readings and the one this plan follows, and recomputes the B.2 worked
-examples under the current A.4 and A.6.
+inconsistency with the readings and the one this plan follows (the Specification's), and
+recomputes the B.2 worked examples where the readings differ.
 
 **Acceptance.** Note sent, and each item's resolution recorded in the milestone's open
 questions.
 
 **Depends on.** None.
 
-**Refs.** Milestone open questions 1–7.
+**Refs.** Milestone open questions 1–7 and 18–21.

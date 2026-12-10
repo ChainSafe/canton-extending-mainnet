@@ -1,6 +1,6 @@
 # PF-E7 — Collateral, margin calls and shortfall
 
-> Milestone: [Network Pricing Framework](../pricing-framework.md) · GitHub: not filed · Carries #76 (shortfall half) · Slice 2
+> Milestone: [Network Pricing Framework](../pricing-framework.md) · GitHub: not filed · Slice 2
 
 Collateral is a refundable deposit in CC against a requirement in USD, sized from the commitment
 alone, never from actual traffic (Spec §4.1, §4.2). When reported usage falls short of the
@@ -34,20 +34,27 @@ the last tranche leaves. Wallets show the locked CC with its context.
 ## PF-E7.2 — The collateral requirement
 
 **Context.** The requirement, in USD, is the collateral level times each tranche's committed spend
-over its remaining obligation: P · C · L_j · V(T_j) · T_j · remaining time (A.5.1). That is one
-year for active volume, and steps down monthly for volume under notice. It falls as loyalty
-builds. A.5 uses each tranche's own V(T_j) while pricing aggregates, and B.2 assumes the aggregate
-(open question 5).
+over its remaining obligation (A.5.1). That is one year for active volume, and steps down monthly
+for volume under notice. It falls as loyalty builds. A.5.1 uses each tranche's own V(T_j); this
+plan uses the commitment's aggregate V(T), per Spec §3.2 and A.8.4 (open question 5). An increase
+in a tranche or in the collateral level takes effect only once the extra collateral is posted
+(Spec §5.2, A.3.7). Tranches that started inside the throughput window are open question 19.
 
-**Deliverable.** `collateralRequirement` for an account at a given time, using PF-E6.6's per-tranche
-parameter values.
+**Deliverable.**
+- `collateralRequirement` for an account at a given time, with the current parameters. PF-E6.6
+  later swaps in the per-tranche grace values.
+- The collateral gate: a pending tranche from PF-E6.1, or a raised collateral level, becomes
+  active once the holding covers the new requirement.
 
-**Acceptance.** Daml tests: B.2's deposit app ($15.8m, falling to $6.3m after four years), the
-collateral-level example ($20.0m, $23.7m), and scaling out ($394m), under the settled V rule.
+**Acceptance.**
+- Daml tests: B.2's deposit app ($15.8m, falling to $6.3m after four years), the
+  collateral-level example ($20.0m; $23.7m after raising to 40%), and scaling out ($394m).
+- Daml Script: an increase without enough collateral stays pending; posting the difference
+  activates it at the next round.
 
-**Depends on.** PF-E6.2, PF-E6.6.
+**Depends on.** PF-E6.1, PF-E6.2, PF-E7.1.
 
-**Refs.** Spec §4.2; A.5.1; B.2; open question 5.
+**Refs.** Spec §3.2, §4.2, §5.2; A.3.7; A.5.1; A.8.4; B.2; open questions 5 and 19.
 
 ## PF-E7.3 — Valuation, band and margin call
 
@@ -72,17 +79,19 @@ mining rounds are archived (open question 11).
 ## PF-E7.4 — Forfeiture
 
 **Context.** A missed margin call ends the commitment at the next rate: the discounts stop, the
-loyalty is lost, and all the collateral is forfeited. It is burned at the rate the commitment
-would have burned, so the burn does not spike; at minimum collateral that takes under eight
-weeks (A.5). Bernhard's open comment calls this soft and proposes an immediate burn with no
-traffic (open question 16).
+loyalty is lost, and all the collateral is forfeited and burned (Spec §4.5). Shaul confirms the
+burn credits no traffic. A.5 burns it down at the rate the commitment would have burned, so the
+burn does not spike; at minimum collateral that takes under eight weeks. Bernhard (open) wants it
+burned at once (open question 16).
 
 **Deliverable.**
 - Forfeit: tranches removed and discounts ended.
-- The collateral moves to a burn-down holding that burns per elapsed time.
+- The collateral moves to a burn-down holding that burns per elapsed time, credits no traffic
+  and records no reward activity. The schedule is a parameter, so an immediate burn is a value
+  of it.
 
 **Acceptance.** Daml Script: a missed deadline forfeits; the next round's rate has no commitment
-terms; the burn-down empties on schedule.
+terms; the burn-down empties on schedule; no traffic or activity results.
 
 **Depends on.** PF-E7.3, PF-E6.4.
 
@@ -92,22 +101,26 @@ terms; the burn-down empties on schedule.
 
 **Context.** If effective throughput E is below the committed throughput T, the account is in
 shortfall. The shortfall is priced at the average committed price
-P_S = P · C · Σ(L_j · V(T_j) · T_j) / T and burned from collateral. S = (T − E) · period · P_S,
-with no traffic balance credited (A.6). The test runs every discount round. This plan reads
-"period" as the round length (open question 3). The Specification and other appendices still
-credit traffic (open question 2). Notice does not pause the test (A.6.7).
+P_S = P · C · Σ(L_j · V(T_j) · T_j) / T and paid from collateral: S = (T − E) · period · P_S
+(A.6.3; this plan uses V(T), open question 5). Spec §4.4 buys the shortfall "as traffic", so
+the traffic is credited to the account; A.6.4 burns it with no credit (open question 2). The
+test cadence and period are open question 3: this plan tests every discount round over the time
+since the last test. Notice does not pause the test (A.6.7). New tranches and the window are
+open question 19.
 
 **Deliverable.**
-- A shortfall step per round, run with the report or by PF-E7.6's settle.
-- It burns from collateral and records the burn. Repeated shortfalls drive the collateral into
-  a margin call.
+- A shortfall step, run by PF-E7.6's settle at most once per account per round.
+- It burns from collateral, credits the bought traffic to the account, and records the burn.
+  Crediting is a switch, so the no-credit rule needs no code change. Repeated shortfalls drive
+  the collateral into a margin call.
 
-**Acceptance.** Daml Script: B.2's "slow start". At 10 TPS committed and 5 TPS used, the margin
-call comes after about six weeks, recomputed for the no-credit rule.
+**Acceptance.** Daml Script: B.2's "slow start". At 10 TPS committed and 5 TPS used, about $0.76m
+is taken each week, the same traffic is credited, and the margin call comes after the sixth
+week.
 
 **Depends on.** PF-E7.1, PF-E7.2, PF-E3.3.
 
-**Refs.** Spec §4.4; A.6; B.2; open questions 2 and 3.
+**Refs.** Spec §4.4; A.6; B.2; Appendix C; open questions 2, 3, 5 and 19.
 
 ## PF-E7.6 — Who triggers the timed rules
 
@@ -120,12 +133,17 @@ reporting (open question 10).
 
 **Deliverable.**
 - A design note, then the implementation. A `TrafficAccount_Settle` choice anyone can call
-  catches every rule up to now, and every report calls it.
+  catches every rule up to now, and runs at most once per account per round.
+- Settle stays out of the report's transaction: an account covers several synchronizers that
+  report independently, and settling inside each report would make them all contend on the
+  account's collateral and margin state every hour (see PF-E2.4).
 - DSO delegate automation calls it only for accounts untouched for more than N rounds.
 - A recommendation to DA on a minimum commitment or an opening fee.
 
 **Acceptance.**
-- LocalNet: an account that stops reporting still gets its shortfall burned and its margin call.
+- Daml Script with simulated time: an account that stops reporting still gets its shortfall
+  bought and its margin call; a second settle in the same round does nothing.
+- LocalNet with shortened parameters: the backstop settles an idle account.
 - SV automation load with 1,000 idle accounts stays within a stated budget.
 
 **Depends on.** PF-E7.3, PF-E7.4, PF-E7.5.

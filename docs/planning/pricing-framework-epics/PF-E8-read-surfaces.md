@@ -30,7 +30,7 @@ Balances stay in traffic units under A.9, so the leaf stands as written.
 `amuletSpent` and `usdSpent`, but Scan does not index them.
 
 **Deliverable.** As filed in #130. Once PF-E2 lands, also the burns into a traffic account, and
-shortfall and forfeit burns from its collateral (PF-E7).
+shortfall and forfeit burns from its collateral (PF-E7.4, PF-E7.5).
 
 **Acceptance.** As filed.
 
@@ -63,8 +63,8 @@ silent synchronizers.
 - the collateral requirement, holding and band status;
 - open margin calls and silent synchronizers.
 
-**Acceptance.** Integration test: a Scan read matches the on-ledger contracts after each step of
-the PF-E9.4 scenario.
+**Acceptance.** Integration test: after each step (link, report, commit, increase, margin call,
+forfeit), a Scan read matches the on-ledger contracts.
 
 **Depends on.** PF-E3.4, PF-E6.1, PF-E7.3.
 
@@ -95,7 +95,8 @@ votes, and the sync operator app has no HTTP API until #152.
 It covers account lifecycle, link propose/accept, commitments, collateral, notice and margin-call
 alerts.
 
-**Acceptance.** Frontend and integration tests for each flow in the PF-E9.4 scenario.
+**Acceptance.** Frontend and integration tests for each flow: open an account, link and unlink,
+commit and increase, give notice, top up after a margin call.
 
 **Depends on.** PF-E2.3, PF-E6.3, PF-E7.3.
 

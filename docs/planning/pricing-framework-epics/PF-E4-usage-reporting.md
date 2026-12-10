@@ -6,9 +6,9 @@ In this CIP the usage report is the billing event. The synchronizer operator, or
 delegate, reports the traffic used in each discount round, and one transaction debits the
 traffic account at that round's discounted rate and records the reward activity (A.1, A.9).
 The old P3-E8 plan had the report as an enforcement artifact only (`txCount`, `avgTps`); this
-epic re-scopes it. Reported usage, rewards and burn then agree by construction (Overview,
-consistency point 1). Reported and actual usage agree eventually, within the reporting
-latency (consistency point 2).
+epic re-scopes it. Reported usage, rewards and debit then agree by construction, because one
+transaction does all three (A.1). Reported and actual usage agree eventually, within the
+reporting latency.
 
 The report is a trust boundary. The SVs cannot see a dedicated synchronizer's traffic, so the
 measurement is the operator's report, with the same trust assumption as CIP-0129 (A.2.1).

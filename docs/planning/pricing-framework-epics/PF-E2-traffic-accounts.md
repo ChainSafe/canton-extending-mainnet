@@ -8,10 +8,12 @@ anyone burning CC, and is debited when usage is reported. Commitments and collat
 (PF-E6, PF-E7). A dedicated synchronizer without a traffic account cannot burn CC or earn
 rewards.
 
-Phase 2's paymaster model (P2-E10, #147) is the first form of it: one registered paymaster
-pays for a whole synchronizer through the buy traffic choice, as a `MemberTraffic` with an empty
-member id. This epic generalizes that into an account with an operator, links and a balance that
-reports debit.
+The CIP-0132 paymaster model (P2-E10, #147) is the first form of it: the paymaster named in a
+synchronizer's `DedicatedSynchronizer` registration pays for the whole synchronizer through
+`AmuletRules_BuyMemberTraffic` with a `PaymasterTrafficPurchase`, as a `MemberTraffic` with an
+empty member id. This epic generalizes that into an account with an operator, links and a
+balance that reports debit. The registration has no synchronizer-operator party today, and A.1
+needs one (PF-E2.6).
 
 ---
 
@@ -25,8 +27,8 @@ question 1 (traffic credits, not bytes).
 - A `TrafficAccount` template: DSO signatory, an `operator`, the linked synchronizers (through
   PF-E2.2), the collateral level (PF-E6), and no mutable balance on the template itself (see
   PF-E2.4).
-- Charging it: the buy traffic choice (the P2 paymaster path) accepts a traffic account as the
-  target, burns CC at the list price, records the purchase and mints the burn's
+- Charging it: `AmuletRules_BuyMemberTraffic` (the CIP-0132 paymaster path) accepts a traffic
+  account as the target, burns CC at the list price, records the purchase and mints the burn's
   `ValidatorRewardCoupon` as today.
 - Opening an account is permissionless and self-serve (Spec §2.7).
 
@@ -44,34 +46,36 @@ question 1 (traffic credits, not bytes).
 **Context.** Each dedicated synchronizer is linked to exactly one traffic account, by mutual
 signature of the account operator and the synchronizer operator (A.1, A.7.2). Uniqueness cannot
 come from contract keys: Canton 3 keys are non-unique, which is why `GovernanceLock` uses
-`lookupNByKey` and merges duplicates (open question 9).
+`lookupNByKey` and merges duplicates (open question 9). A nonconsuming choice on the
+`DedicatedSynchronizer` can't give uniqueness either, since it can run twice. A consuming one
+would archive the registration, which purchases reference by contract id.
 
 **Deliverable.**
-- A propose/accept flow between the two operators.
-- Uniqueness enforced through the synchronizer's DSO-signed registration: accepting the link
-  exercises a choice on it that creates a separate `SynchronizerAccountLink` contract. The link
-  is not a field on `RegisteredSynchronizer`, so linking does not archive the registration:
-  purchases pass the registration as a disclosed contract, and archiving it would fail every
-  purchase in flight.
+- A DSO-signed `SynchronizerLinkSlot` per synchronizer, created with the registration (and by
+  PF-E9.2 for synchronizers registered before this ships). It records the linked account, if
+  any.
+- A propose/accept flow between the two operators. Accepting consumes the slot and recreates it
+  with the account set, so two links to one synchronizer conflict on the same contract.
 - A dedicated synchronizer with no link cannot charge, report or earn rewards.
 
 **Acceptance.**
-- Daml Script: link with both signatures; a second account cannot link the same synchronizer;
-  one operator alone cannot link it.
-- An in-flight purchase that discloses the registration still succeeds across a link change.
+- Daml Script: link with both signatures; a second account cannot link the same synchronizer,
+  even in concurrent transactions; one operator alone cannot link it.
+- A purchase that references the `DedicatedSynchronizer` still succeeds across a link change.
 
-**Depends on.** PF-E2.1.
+**Depends on.** PF-E2.1, PF-E2.6.
 
 **Refs.** A.1; A.7.1, A.7.2; Spec §3.4.
 
 ## PF-E2.3 — Unlinking: mutual now, unilateral after a year
 
 **Context.** Breaking the link is immediate if both sides sign, and takes a year's notice from
-either side alone (A.1, A.7.3). Otherwise an operator could leave and strand a committer whose
+either side alone (Spec §3.4, A.1, A.7.3). Otherwise an operator could leave and strand a committer whose
 commitment was sized on that traffic.
 
 **Deliverable.** A mutual unlink choice; a unilateral notice choice that records the effective
-time; a choice that completes the unlink once notice has run, callable by anyone.
+time; a choice that completes the unlink once notice has run, callable by anyone. Each consumes
+and recreates the link slot.
 
 **Acceptance.** Daml Script: mutual unlink takes effect at once; unilateral notice takes effect
 only after the notice period; tranches, loyalty and collateral are unchanged by either (A.7.5).
@@ -117,3 +121,23 @@ account operator to a committing party; both revocable.
 **Depends on.** PF-E2.2.
 
 **Refs.** A.1; Spec §2.6, §6.4.
+
+## PF-E2.6 — Synchronizer operator on the registration
+
+**Context.** A.1: "Each dedicated synchronizer has an operator and each traffic account has an
+operator", and linking needs both to sign (A.7.2). The `DedicatedSynchronizer` registration on
+fork main names only a `paymaster`; nobody on it speaks for the synchronizer. Reporting (PF-E4.1)
+and delegation (PF-E2.5) also need that party.
+
+**Deliverable.**
+- An `operator : Optional Party` appended to `DedicatedSynchronizerConfig` (SCU-safe), set by the
+  registration and update votes, observer on the registration. `None` falls back to the
+  paymaster, so existing registrations keep working.
+- SV UI fields for it in the registration and update vote forms.
+
+**Acceptance.** Daml Script: register with an operator; update it by vote; a registration without
+one resolves to its paymaster. Upgrade test from the previous release.
+
+**Depends on.** None.
+
+**Refs.** A.1; A.7.2; CIP-0132.
